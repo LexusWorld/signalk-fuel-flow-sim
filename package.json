@@ -3,11 +3,25 @@
   "version": "0.1.0",
   "description": "Signal K plugin that simulates realistic gasoline fuel flow and transmits it like a Lowrance/Navico Fuel Flow Sensor (PGN 127489)",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "sim.js",
+    "img/icon.png",
+    "README.md",
+    "LICENSE"
+  ],
   "keywords": [
     "signalk-node-server-plugin",
     "signalk-category-nmea-2000",
-    "signalk-category-utility"
+    "signalk-category-utility",
+    "fuel",
+    "fuel-flow",
+    "pgn-127489",
+    "lowrance",
+    "navico",
+    "simulator"
   ],
+  "author": "LexusWorld (https://github.com/LexusWorld)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -16,5 +30,9 @@
   "homepage": "https://github.com/LexusWorld/signalk-fuel-flow-sim#readme",
   "bugs": {
     "url": "https://github.com/LexusWorld/signalk-fuel-flow-sim/issues"
+  },
+  "signalk": {
+    "displayName": "Fuel Flow Simulator",
+    "appIcon": "./img/icon.png"
   }
 }

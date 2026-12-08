@@ -19,15 +19,37 @@ engine (rule of thumb for gasoline: about 0.38 L/h per hp).
 
 ## Install
 
-Copy this folder to the Signal K machine, then:
+**From the App Store (recommended):** in the Signal K admin UI open **App Store > Available**, search for
+**Fuel Flow Simulator** (category NMEA 2000 or Utility) and click install. Restart the server when asked.
+
+**From npm on the command line:**
 
 ```
 cd ~/.signalk                     # Venus OS: /data/conf/signal-k
+npm install signalk-fuel-flow-sim
+```
+
+**From a local copy** (for development):
+
+```
+cd ~/.signalk
 npm install /path/to/signalk-fuel-flow-sim
 ```
 
 Restart Signal K, then enable **Fuel Flow Simulator (Lowrance-style)** under Server > Plugin Config.
 The plugin status line shows the current phase, RPM and L/h.
+
+## Publishing a new version (maintainer)
+
+```
+npm version patch                 # or minor / major; bumps package.json and tags the commit
+npm pack --dry-run                # check that img/icon.png is in the file list
+npm publish
+git push --follow-tags
+```
+
+The Signal K App Store lists new versions from npm on its own. npm search can take a while to show a
+new package or version, so it may not appear in the App Store right away.
 
 ## Notes
 
