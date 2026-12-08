@@ -1,0 +1,42 @@
+# signalk-fuel-flow-sim
+
+Simulates a realistic gasoline fuel flow in Signal K and transmits it on NMEA 2000 the way a
+Lowrance/Navico Fuel Flow Sensor does: **PGN 127489 (Engine Parameters, Dynamic)** at 1 Hz, with
+only the engine instance and fuel rate filled in. Every other field is "not available".
+
+## Modes
+
+- **Auto scenario**: an engine off, cold start, idle, no-wake, getting on plane, cruise, WOT, cruise,
+  slowing down, idle loop. Durations are randomised, and cruise RPM wanders a little.
+- **Follow RPM**: fuel flow is calculated from an existing RPM path, for example `propulsion.0.revolutions`
+  from SKsim. If no RPM arrives for 5 s, the engine counts as stopped.
+- **Fixed RPM**: a steady load, useful for checking a display's numbers.
+
+The default curve is shaped like a 150 hp four-stroke outboard, from about 2.5 L/h at idle to about
+57 L/h at WOT. The model adds an acceleration spike, a fuel cut when slowing down, extra fuel while
+choked on a cold start, sensor smoothing and about 2 % reading noise. Set `wotLph` to match your
+engine (rule of thumb for gasoline: about 0.38 L/h per hp).
+
+## Install
+
+Copy this folder to the Signal K machine, then:
+
+```
+cd ~/.signalk                     # Venus OS: /data/conf/signal-k
+npm install /path/to/signalk-fuel-flow-sim
+```
+
+Restart Signal K, then enable **Fuel Flow Simulator (Lowrance-style)** under Server > Plugin Config.
+The plugin status line shows the current phase, RPM and L/h.
+
+## Notes
+
+- PGN 127489 only reaches the bus if Signal K has an NMEA 2000 connection that can transmit
+  (canboatjs, Actisense NGT-1, Yacht Devices, and so on).
+- Do not also convert `propulsion.<id>.fuel.rate` with signalk-to-nmea2000 or Emitter Cannon for the
+  same engine, or the bus gets two 127489 streams. Turn off **Transmit PGN 127489** if you would
+  rather use those plugins.
+- If a real engine gateway already sends 127489 on the same instance, use a different instance.
+- The display sees the fuel rate data, but it will not list a "Navico Fuel Flow Sensor" device or show that
+  device's calibration pages.
+- The display works out trip, tank and season fuel used from the rate, just as it does with the real sensor.
