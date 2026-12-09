@@ -3,7 +3,6 @@
 const { FuelFlowSim } = require('./sim')
 
 const LPH_TO_M3S = 1 / 3600 / 1000 // Signal K fuel.rate is in m3/s
-const RPM_TIMEOUT_MS = 5000 // RPM data older than this counts as engine stopped
 const SCAN_EVERY_TICKS = 5 // look for new engines every 5 s
 
 module.exports = function (app) {
@@ -50,6 +49,12 @@ module.exports = function (app) {
       },
       rpmPath: { type: 'string', title: 'Single engine: RPM path for "Follow RPM" mode (Hz, Signal K units)', default: 'propulsion.0.revolutions' },
       manualRpm: { type: 'number', title: 'Single engine: RPM for "Fixed RPM" mode', default: 3500 },
+      rpmTimeout: {
+        type: 'number',
+        title: 'RPM timeout (s)',
+        description: 'How long to keep using the last RPM when updates stop (0 = keep it as long as the engine state is not "stopped"). SKsim only sends while its web page is open, and browsers slow down background tabs.',
+        default: 0
+      },
       idleRpm: { type: 'number', title: 'Idle RPM', default: 750 },
       maxRpm: { type: 'number', title: 'Max (WOT) RPM', default: 5800 },
       idleLph: { type: 'number', title: 'Fuel flow at idle (L/h)', default: 2.5 },
@@ -90,6 +95,9 @@ module.exports = function (app) {
           }
         })
       )
+      // propulsion.<id>.state ("started"/"stopped"), when the RPM path has one
+      const m = /^(propulsion\.[^.]+)\.revolutions$/.exec(path)
+      const statePath = m ? `${m[1]}.state` : null
       src.read = function () {
         const node = app.getSelfPath(path)
         if (node && typeof node.value === 'number' && node.timestamp !== src.lastTs) {
@@ -97,7 +105,13 @@ module.exports = function (app) {
           src.rpm = node.value * 60
           src.time = Date.now()
         }
-        return Date.now() - src.time > RPM_TIMEOUT_MS ? null : src.rpm
+        const state = statePath && app.getSelfPath(statePath)
+        if (state && state.value === 'stopped') return 0
+        // Some sources (e.g. SKsim, which runs in a browser tab) send in bursts or
+        // stop sending while the engine is still "started", so the last RPM is held
+        // until rpmTimeout passes (0 = forever, like the Data Browser shows it).
+        if (o.rpmTimeout > 0 && Date.now() - src.time > o.rpmTimeout * 1000) return null
+        return src.rpm
       }
       return src
     }

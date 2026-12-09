@@ -10,8 +10,10 @@ only the engine instance and fuel rate filled in. Every other field is "not avai
 for example SKsim's `p0` (Port Engine) and `p1` (Starboard Engine). For each one it follows that RPM and
 publishes `propulsion.<id>.fuel.rate` under the same id, plus its own PGN 127489 instance. An id that ends
 in a number uses that number as the instance (`p0` = 0, `p1` = 1); other ids get the next free instance.
-You can set the instance per engine under **Auto-detect: NMEA 2000 instance per engine**. If no RPM
-arrives for 5 s, that engine counts as stopped.
+You can set the instance per engine under **Auto-detect: NMEA 2000 instance per engine**. An engine
+whose `propulsion.<id>.state` is `stopped` uses no fuel. Otherwise the last RPM is kept even when updates
+stop, unless you set an **RPM timeout** in seconds. SKsim generates its data in the browser, so it only sends while
+its web page is open, and browsers slow down background tabs.
 
 **Single engine:** used while auto-detect is off or finds no engines. It runs one of the modes below.
 
@@ -20,7 +22,7 @@ arrives for 5 s, that engine counts as stopped.
 - **Auto scenario**: an engine off, cold start, idle, no-wake, getting on plane, cruise, WOT, cruise,
   slowing down, idle loop. Durations are randomised, and cruise RPM wanders a little.
 - **Follow RPM**: fuel flow is calculated from an existing RPM path, for example `propulsion.0.revolutions`
-  from SKsim. If no RPM arrives for 5 s, the engine counts as stopped.
+  from SKsim. If no RPM arrives for the RPM timeout, the engine counts as stopped.
 - **Fixed RPM**: a steady load, useful for checking a display's numbers.
 
 The default curve is shaped like a 150 hp four-stroke outboard, from about 2.5 L/h at idle to about
