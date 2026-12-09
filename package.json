@@ -1,6 +1,6 @@
 {
   "name": "signalk-fuel-flow-sim",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Signal K plugin that simulates realistic gasoline fuel flow and transmits it like a Lowrance/Navico Fuel Flow Sensor (PGN 127489)",
   "main": "index.js",
   "files": [

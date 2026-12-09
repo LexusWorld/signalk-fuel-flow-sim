@@ -4,7 +4,18 @@ Simulates a realistic gasoline fuel flow in Signal K and transmits it on NMEA 20
 Lowrance/Navico Fuel Flow Sensor does: **PGN 127489 (Engine Parameters, Dynamic)** at 1 Hz, with
 only the engine instance and fuel rate filled in. Every other field is "not available".
 
-## Modes
+## Engines
+
+**Auto-detect (default):** the plugin looks for every engine that publishes `propulsion.<id>.revolutions`,
+for example SKsim's `p0` (Port Engine) and `p1` (Starboard Engine). For each one it follows that RPM and
+publishes `propulsion.<id>.fuel.rate` under the same id, plus its own PGN 127489 instance. An id that ends
+in a number uses that number as the instance (`p0` = 0, `p1` = 1); other ids get the next free instance.
+You can set the instance per engine under **Auto-detect: NMEA 2000 instance per engine**. If no RPM
+arrives for 5 s, that engine counts as stopped.
+
+**Single engine:** used while auto-detect is off or finds no engines. It runs one of the modes below.
+
+## Single engine modes
 
 - **Auto scenario**: an engine off, cold start, idle, no-wake, getting on plane, cruise, WOT, cruise,
   slowing down, idle loop. Durations are randomised, and cruise RPM wanders a little.
@@ -36,8 +47,8 @@ cd ~/.signalk
 npm install /path/to/signalk-fuel-flow-sim
 ```
 
-Restart Signal K, then enable **Fuel Flow Simulator (Lowrance-style)** under Server > Plugin Config.
-The plugin status line shows the current phase, RPM and L/h.
+Restart Signal K, then enable **Fuel Flow Simulator** under Server > Plugin Config.
+The plugin status line shows each engine with its instance, RPM and L/h.
 
 ## Publishing a new version (maintainer)
 
